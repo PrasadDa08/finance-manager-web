@@ -27,6 +27,7 @@ import Reports from "./pages/Reports";
 import Profile from "./pages/Profile";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import Insights from "./pages/Insights";
 
 const router = createBrowserRouter([
   {
@@ -71,6 +72,7 @@ const router = createBrowserRouter([
       { path: "/recurring/:id/edit", element: <EditRecurring /> },
       { path: "/reports", element: <Reports /> },
       { path: "/profile", element: <Profile /> },
+      { path: "/insights", element: <Insights /> },
     ],
   },
 ]);
