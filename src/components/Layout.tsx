@@ -117,6 +117,11 @@ function Layout() {
             Reports
           </NavLink>
 
+          <NavLink to="/insights" className={linkClass}>
+            <InsightsIcon />
+            Insights
+          </NavLink>
+
           <NavLink to="/profile" className={linkClass}>
             <ProfileIcon />
             Profile
@@ -386,6 +391,24 @@ function ProfileIcon() {
     >
       <path d="M20 21a8 8 0 0 0-16 0" />
       <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
+function InsightsIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M9 18h6" />
+      <path d="M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-4 10c.5.7 1 1.5 1 2.5V17h6v-1.5c0-1 .5-1.8 1-2.5a6 6 0 0 0-4-10z" />
     </svg>
   );
 }
