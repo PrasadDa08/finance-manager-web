@@ -7,6 +7,7 @@ import { clearToken } from "../utils/authStorage";
 import { useEffect, useState } from "react";
 import { getRecurringDue } from "../api/recurring";
 import DueRecurringModal from "./DueRecurringModal";
+import InsightChatFab from "./InsightChatFab";
 
 function Layout() {
   const user = useAuthStore((state) => state.user);
@@ -204,6 +205,8 @@ function Layout() {
           });
         }}
       />
+
+      <InsightChatFab/>
     </div>
   );
 }
