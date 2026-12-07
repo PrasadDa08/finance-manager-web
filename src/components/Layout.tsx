@@ -12,10 +12,12 @@ import InsightChatFab from "./InsightChatFab";
 function Layout() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const navigate = useNavigate();
+
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [dueItems, setDueItems] = useState<any[]>([]);
   const [dueOpen, setDueOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -25,6 +27,7 @@ function Layout() {
       try {
         const res = await getRecurringDue();
         const list = res.data.data || [];
+
         if (list.length > 0) {
           setDueItems(list);
           setDueOpen(true);
@@ -34,8 +37,14 @@ function Layout() {
         // silent
       }
     };
+
     load();
   }, [user]);
+
+  // Close the rail when the route changes.
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [navigate]);
 
   const handleLogout = async () => {
     try {
@@ -49,148 +58,238 @@ function Layout() {
     }
   };
 
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition ${
+  const desktopLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
       isActive
-        ? "bg-[#F5F3FF] text-[#7C3AED]"
-        : "text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#1E293B]"
+        ? "bg-[#DDF3E8] text-[#143D32]"
+        : "text-[#78857E] hover:bg-[#F1F6F2] hover:text-[#143D32]"
     }`;
 
+  const railLinks = [
+    { to: "/accounts", label: "Accounts", icon: <AccountsIcon /> },
+    { to: "/insights", label: "Insights", icon: <InsightsIcon /> },
+    { to: "/categories", label: "Categories", icon: <CategoriesIcon /> },
+    { to: "/budgets", label: "Budgets", icon: <BudgetsIcon /> },
+    { to: "/recurrings", label: "Recurring", icon: <RecurringIcon /> },
+    { to: "/reports", label: "Reports", icon: <ReportsIcon /> },
+    { to: "/profile", label: "Profile", icon: <ProfileIcon /> },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-[#F7F9F6] text-[#18251F]">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-[#E9D5FF]">
-        <div className="p-5 border-b border-[#E9D5FF]">
+      <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-[#E7EEE8] z-30">
+        <div className="p-5 border-b border-[#E7EEE8]">
           <div className="flex items-center gap-3">
-            {/* Logo placeholder */}
-            <div className="w-10 h-10 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-[#143D32] text-white flex items-center justify-center font-bold">
               FM
             </div>
-            <div>
-              <p className="font-bold text-[#1E293B]">Finance Manager</p>
-              <p className="text-xs text-[#64748B]">Your money, clearly</p>
+
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-[#18251F]">Finance Manager</p>
+              <p className="text-xs text-[#78857E]">Your money, clearly</p>
             </div>
-            <button
-              type="button"
-              onClick={() => setFeedbackOpen(true)}
-              className="text-xs font-medium text-[#0D9488] border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-1 rounded-lg hover:bg-white"
-            >
-              Feedback
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setFeedbackOpen(true)}
+            className="mt-4 w-full text-xs font-semibold text-[#25856A] border border-[#D5EADF] bg-[#F3FAF5] px-3 py-2 rounded-lg hover:bg-[#DDF3E8] transition"
+          >
+            Send feedback
+          </button>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1">
-          <NavLink to="/dashboard" className={linkClass}>
-            <DashboardIcon />
-            Dashboard
-          </NavLink>
-          <NavLink to="/accounts" className={linkClass}>
-            <AccountsIcon />
-            Accounts
-          </NavLink>
-          <NavLink to="/categories" className={linkClass}>
-            <CategoriesIcon />
-            Categories
-          </NavLink>
-          <NavLink to="/transactions" className={linkClass}>
-            <TransactionsIcon />
-            Transactions
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <NavLink to="/dashboard" className={desktopLinkClass}>
+            <DashboardIcon /> Dashboard
           </NavLink>
 
-          <NavLink to="/budgets" className={linkClass}>
-            <BudgetsIcon />
-            Budgets
+          <NavLink to="/daily-spend" className={desktopLinkClass}>
+            <DailySpendIcon /> Daily Spend
           </NavLink>
 
-          <NavLink to="/daily-spend" className={linkClass}>
-            <DailySpendIcon />
-            Daily Spend
+          <NavLink to="/transactions" className={desktopLinkClass}>
+            <TransactionsIcon /> Activity
           </NavLink>
 
-          <NavLink to="/recurrings" className={linkClass}>
-            <RecurringIcon />
-            Recurring Txns
+          <NavLink to="/accounts" className={desktopLinkClass}>
+            <AccountsIcon /> Accounts
           </NavLink>
 
-          <NavLink to="/reports" className={linkClass}>
-            <ReportsIcon />
-            Reports
+          <NavLink to="/categories" className={desktopLinkClass}>
+            <CategoriesIcon /> Categories
           </NavLink>
 
-          <NavLink to="/insights" className={linkClass}>
-            <InsightsIcon />
-            Insights
+          <NavLink to="/budgets" className={desktopLinkClass}>
+            <BudgetsIcon /> Budgets
           </NavLink>
 
-          <NavLink to="/profile" className={linkClass}>
-            <ProfileIcon />
-            Profile
+          <NavLink to="/recurrings" className={desktopLinkClass}>
+            <RecurringIcon /> Recurring Transactions
+          </NavLink>
+
+          <NavLink to="/reports" className={desktopLinkClass}>
+            <ReportsIcon /> Reports
+          </NavLink>
+
+          <NavLink to="/insights" className={desktopLinkClass}>
+            <InsightsIcon /> Insights
+          </NavLink>
+
+          <NavLink to="/profile" className={desktopLinkClass}>
+            <ProfileIcon /> Profile
           </NavLink>
         </nav>
 
-        <div className="p-4 border-t border-[#E9D5FF]">
-          <p className="text-sm text-[#1E293B] font-medium mb-2">
+        <div className="p-4 border-t border-[#E7EEE8]">
+          <p className="text-sm text-[#18251F] font-semibold mb-2">
             {user?.name || "User"}
           </p>
+
           <button
             onClick={handleLogout}
-            className="text-sm text-[#F43F5E] hover:underline"
+            className="text-sm text-[#D96868] hover:underline"
           >
             Logout
           </button>
         </div>
       </aside>
 
-      {/* Main content */}
+      {/* Main Content */}
       <div className="md:pl-64">
-        {/* Mobile top bar */}
-        <header className="md:hidden sticky top-0 z-40 bg-white border-b border-[#E9D5FF] px-4 py-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#7C3AED] text-white flex items-center justify-center text-sm font-bold">
+        {/* Mobile Header */}
+        <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E7EEE8] px-4 py-3 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#143D32] text-white flex items-center justify-center text-sm font-bold">
             FM
           </div>
-          <p className="font-bold text-[#1E293B]">Finance Manager</p>
+
+          <div className="flex-1">
+            <p className="font-bold text-sm text-[#18251F]">Finance Manager</p>
+            <p className="text-[11px] text-[#78857E]">Your money, clearly</p>
+          </div>
+
           <button
             type="button"
             onClick={() => setFeedbackOpen(true)}
-            className="text-xs font-medium text-[#0D9488] border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-1 rounded-lg hover:bg-white"
+            className="text-xs font-semibold text-[#25856A] bg-[#F1F8F3] border border-[#D5EADF] px-3 py-2 rounded-lg"
           >
             Feedback
           </button>
         </header>
 
-        <main className="pb-12 md:pb-6">
+        <main className="pb-24 md:pb-6">
           <Outlet />
         </main>
       </div>
 
-      {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E9D5FF]">
-        <div className="grid grid-cols-5 h-16">
+      {/* Mobile Bottom Navigation */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E7EEE8] shadow-[0_-5px_20px_rgba(20,61,50,0.05)]">
+        <div className="grid grid-cols-5 h-[72px] items-center px-2">
+          {/* Left: Home */}
           <BottomLink to="/dashboard" label="Home" icon={<DashboardIcon />} />
-          <BottomLink to="/accounts" label="Accounts" icon={<AccountsIcon />} />
 
+          {/* Left: Daily */}
+          <BottomLink
+            to="/daily-spend"
+            label="Daily"
+            icon={<DailySpendIcon />}
+          />
+
+          {/* Center: Add */}
           <Link
             to="/transactions/create"
-            className="flex flex-col items-center justify-center -mt-4"
+            aria-label="Add transaction"
+            className="flex items-center justify-center h-full"
           >
-            <div className="w-12 h-12 rounded-full bg-[#7C3AED] text-white flex items-center justify-center shadow-lg">
+            <div className="w-[54px] h-[54px] -mt-7 rounded-full bg-[#25856A] text-white flex items-center justify-center shadow-[0_5px_14px_rgba(37,133,106,0.3)] border-[5px] border-[#F7F9F6]">
               <PlusIcon />
             </div>
           </Link>
 
+          {/* Right: Activity */}
           <BottomLink
             to="/transactions"
-            label="Txns"
+            label="Activity"
             icon={<TransactionsIcon />}
           />
-          <BottomLink to="/more" label="More" icon={<CategoriesIcon />} />
+
+          {/* Right: More */}
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            aria-label="Open more navigation"
+            aria-expanded={moreOpen}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] transition ${
+              moreOpen ? "text-[#25856A]" : "text-[#78857E]"
+            }`}
+          >
+            <MoreIcon />
+            <span>More</span>
+          </button>
         </div>
       </nav>
+
+      {/* Right Side More Rail */}
+      {moreOpen && (
+        <>
+          <button
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => setMoreOpen(false)}
+            className="md:hidden fixed inset-0 z-50 bg-[#10251D]/35"
+          />
+
+          <aside className="md:hidden fixed right-0 top-0 bottom-0 z-[60] w-[76px] bg-[#143D32] text-white shadow-2xl flex flex-col items-center">
+            <button
+              type="button"
+              onClick={() => setMoreOpen(false)}
+              aria-label="Close menu"
+              className="w-full h-[72px] flex items-center justify-center border-b border-white/10 text-white/80 hover:text-white"
+            >
+              <CloseIcon />
+            </button>
+
+            <nav className="flex-1 w-full flex flex-col items-center gap-2 py-5 overflow-y-auto">
+              {railLinks.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  title={item.label}
+                  onClick={() => setMoreOpen(false)}
+                  className={({ isActive }) =>
+                    `w-[58px] min-h-[58px] rounded-xl flex flex-col items-center justify-center gap-1 transition ${
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "text-white/75 hover:bg-white/10 hover:text-white"
+                    }`
+                  }
+                >
+                  {item.icon}
+                  <span className="text-[10px] font-bold leading-none text-white">{item.label}</span>
+                </NavLink>
+              ))}
+            </nav>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Logout"
+              className="w-full h-[64px] flex flex-col items-center justify-center gap-1 border-t border-white/10 text-[#F4B5B5]"
+            >
+              <LogoutIcon />
+              <span className="text-[10px] font-bold">Logout</span>
+            </button>
+          </aside>
+        </>
+      )}
+
+      {/* Existing App Components */}
       <FeedbackModal
         open={feedbackOpen}
         onClose={() => setFeedbackOpen(false)}
       />
+
       <Toast />
 
       <DueRecurringModal
@@ -206,7 +305,7 @@ function Layout() {
         }}
       />
 
-      <InsightChatFab/>
+      <InsightChatFab />
     </div>
   );
 }
@@ -224,8 +323,8 @@ function BottomLink({
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `flex flex-col items-center justify-center gap-1 text-[11px] ${
-          isActive ? "text-[#7C3AED]" : "text-[#64748B]"
+        `flex flex-col items-center justify-center gap-1 text-[11px] transition ${
+          isActive ? "text-[#25856A]" : "text-[#78857E]"
         }`
       }
     >
@@ -235,184 +334,154 @@ function BottomLink({
   );
 }
 
-function DashboardIcon() {
+/* Icons */
+
+function Icon({
+  children,
+  size = 20,
+}: {
+  children: React.ReactNode;
+  size?: number;
+}) {
   return (
     <svg
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z" />
+      {children}
     </svg>
+  );
+}
+
+function DashboardIcon() {
+  return (
+    <Icon>
+      <rect x="3" y="3" width="8" height="8" rx="1.5" />
+      <rect x="13" y="3" width="8" height="5" rx="1.5" />
+      <rect x="13" y="10" width="8" height="11" rx="1.5" />
+      <rect x="3" y="13" width="8" height="8" rx="1.5" />
+    </Icon>
   );
 }
 
 function AccountsIcon() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <rect x="2" y="5" width="20" height="14" rx="2" />
-      <path d="M2 10h20" />
-    </svg>
+    <Icon>
+      <rect x="2.5" y="5" width="19" height="14" rx="2" />
+      <path d="M2.5 10h19M16 15h2" />
+    </Icon>
   );
 }
 
 function CategoriesIcon() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
+    <Icon>
       <path d="M4 6h16M4 12h16M4 18h10" />
-    </svg>
+    </Icon>
   );
 }
 
 function TransactionsIcon() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-    </svg>
+    <Icon>
+      <path d="M7 7h13M16 3l4 4-4 4" />
+      <path d="M17 17H4m4-4-4 4 4 4" />
+    </Icon>
   );
 }
 
 function PlusIcon() {
   return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-    >
+    <Icon size={24}>
       <path d="M12 5v14M5 12h14" />
-    </svg>
-  );
-}
-
-function BudgetsIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <path d="M12 1v22" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-    </svg>
+    </Icon>
   );
 }
 
 function DailySpendIcon() {
   return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <rect x="3" y="4" width="18" height="18" rx="2" />
+    <Icon>
+      <rect x="3" y="4" width="18" height="17" rx="2" />
       <path d="M16 2v4M8 2v4M3 10h18" />
-    </svg>
+    </Icon>
+  );
+}
+
+function BudgetsIcon() {
+  return (
+    <Icon>
+      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+    </Icon>
   );
 }
 
 function RecurringIcon() {
   return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M17 1v6h6" />
-      <path d="M3 11a9 9 0 0 1 15.5-6.3L23 7" />
-      <path d="M7 23v-6H1" />
-      <path d="M21 13a9 9 0 0 1-15.5 6.3L1 17" />
-    </svg>
+    <Icon>
+      <path d="M17 2v5h5" />
+      <path d="M3 11a9 9 0 0 1 15.5-6.3L22 7" />
+      <path d="M7 22v-5H2" />
+      <path d="M21 13a9 9 0 0 1-15.5 6.3L2 17" />
+    </Icon>
   );
 }
 
 function ReportsIcon() {
   return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 20V10" />
-      <path d="M12 20V4" />
-      <path d="M20 20v-6" />
-    </svg>
+    <Icon>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </Icon>
   );
 }
 
 function ProfileIcon() {
   return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <path d="M20 21a8 8 0 0 0-16 0" />
-      <circle cx="12" cy="7" r="4" />
-    </svg>
+    <Icon>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </Icon>
   );
 }
 
-function InsightsIcon({ className = "w-5 h-5" }: { className?: string }) {
+function InsightsIcon() {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M9 18h6" />
-      <path d="M10 21h4" />
+    <Icon>
+      <path d="M9 18h6M10 21h4" />
       <path d="M12 3a6 6 0 0 0-4 10c.5.7 1 1.5 1 2.5V17h6v-1.5c0-1 .5-1.8 1-2.5a6 6 0 0 0-4-10z" />
-    </svg>
+    </Icon>
+  );
+}
+
+function MoreIcon() {
+  return (
+    <Icon>
+      <circle cx="12" cy="5" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="12" cy="19" r="1" />
+    </Icon>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <Icon size={22}>
+      <path d="m18 6-12 12M6 6l12 12" />
+    </Icon>
+  );
+}
+
+function LogoutIcon() {
+  return (
+    <Icon size={19}>
+      <path d="M10 17l5-5-5-5M15 12H3" />
+      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+    </Icon>
   );
 }
 
