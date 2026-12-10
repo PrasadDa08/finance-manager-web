@@ -28,7 +28,7 @@ export const updateRecurring = (id: number, data: Record<string, unknown>) => {
   return api.put(`api/recurring/${id}`, data);
 };
 
-export const deleteRecurring = (id: number) => api.delete(`api/recurring${id}`);
+export const deleteRecurring = (id: number) => api.delete(`api/recurring/${id}`);
 
 export const confirmRecurring = (id: number, data?: { month?: string }) => {
   return api.post(`api/recurring/${id}/confirm`, data || {});
