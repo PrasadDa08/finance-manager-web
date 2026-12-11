@@ -1,6 +1,8 @@
+
 import { useState, useEffect } from "react";
 import { useAuthStore } from "../store/authStore";
 import { user as getUser } from "../api/auth";
+import { LandingSkeleton } from "../pages/Landing";
 
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -27,11 +29,7 @@ function AuthProvider({ children }: AuthProviderProps) {
   }, [setUser, logout]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F3FF]">
-        <p className="text-[#64748B]">Loading...</p>
-      </div>
-    );
+    return <LandingSkeleton />;
   }
 
   return children;
