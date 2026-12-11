@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
-import { getDashboard } from "../api/dashboard";
+import { getDailySpendVelocity, getDashboard } from "../api/dashboard";
 import { getAccounts } from "../api/accounts";
 
 function Dashboard() {
@@ -15,6 +15,13 @@ function Dashboard() {
   const [toDate, setToDate] = useState("");
   const [accountId, setAccountId] = useState<number | "">("");
   const [accounts, setAccounts] = useState<any[]>([]);
+  const [velocity, setVelocity] = useState({
+    daily_limit: 0,
+    today_spend: 0,
+    remaining_amount: 0,
+    spent_percentage: 0,
+    state: "On Track",
+  });
   const [summary, setSummary] = useState({
     total_balance: 0,
     total_income: 0,
@@ -45,14 +52,18 @@ function Dashboard() {
       try {
         setLoading(true);
 
-        const res = await getDashboard({
-          period: fromDate || toDate ? undefined : period,
-          account_id: accountId === "" ? undefined : Number(accountId),
-          from_date: fromDate || undefined,
-          to_date: toDate || undefined,
-        });
+        const [res, veloRes] = await Promise.all([
+          getDashboard({
+            period: fromDate || toDate ? undefined : period,
+            account_id: accountId === "" ? undefined : Number(accountId),
+            from_date: fromDate || undefined,
+            to_date: toDate || undefined,
+          }),
+          getDailySpendVelocity(),
+        ]);
 
         setSummary(res.data.data.summary);
+        setVelocity(veloRes.data.data);
         setRecent(res.data.data.recent_transactions || []);
       } catch (error: any) {
         console.log(error);
@@ -66,6 +77,12 @@ function Dashboard() {
 
   const hasAccounts = accounts.length > 0;
   const hasRecent = recent.length > 0;
+
+  const velocityStyles = getVelocityStyles(velocity.state);
+  const progressWidth = Math.min(
+    100,
+    Math.max(0, Number(velocity.spent_percentage) || 0),
+  );
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#F7F9F6] px-4 py-5 md:px-8 md:py-8">
@@ -235,32 +252,40 @@ function Dashboard() {
                 </h2>
               </div>
 
-              <span className="rounded-full border border-[#25856A] bg-[#25856A]/20 px-3 py-1 text-[10px] font-bold tracking-wide text-[#65DDB5]">
-                SAFE MODE
+              <span
+                className={`rounded-full border border-[#25856A] bg-[#25856A]/20 px-3 py-1 text-[10px] font-bold tracking-wide ${velocityStyles.pill}`}
+              >
+                {velocity.state}
               </span>
             </div>
 
             <div className="mb-1 flex items-center justify-between gap-3">
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-bold tracking-tight">₹1,840</span>
+                <span className="text-xl font-bold tracking-tight">
+                  {velocity.today_spend}
+                </span>
                 <span className="text-xs text-[#DDF3E8]">spent today</span>
               </div>
 
               <div className="text-right">
-                <p className="text-sm font-bold text-[#65DDB5]">₹1,660</p>
+                <p className="text-sm font-bold text-[#65DDB5]">
+                  {velocity.remaining_amount}
+                </p>
                 <p className="text-[10px] text-[#A9C9BB]">Remaining limit</p>
               </div>
             </div>
 
             <p className="mb-3 text-xs text-[#DDF3E8]">
               Daily budget ceiling:{" "}
-              <span className="font-semibold text-white">₹3,500.00</span>
+              <span className="font-semibold text-white">
+                {velocity.daily_limit}
+              </span>
             </p>
 
             <div className="h-[6px] overflow-hidden rounded-full bg-[#315D50]">
               <div
-                className="h-full rounded-full bg-[#55DDBB]"
-                style={{ width: "52.57%" }}
+                className={`h-full rounded-full transition-all duration-500 ${velocityStyles.bar}`}
+                style={{ width: `${progressWidth}%` }}
               />
             </div>
           </section>
@@ -693,6 +718,29 @@ function SpeedIcon() {
       <path d="M12 19h.01" />
     </svg>
   );
+}
+
+function getVelocityStyles(state: string) {
+  const value = state.toLowerCase();
+
+  if (value.includes("over")) {
+    return {
+      bar: "bg-[#FF7777]",
+      pill: "border-[#FF7777]/50 bg-[#FF7777]/15 text-[#FF9999]",
+    };
+  }
+
+  if (value.includes("near")) {
+    return {
+      bar: "bg-[#F5C15D]",
+      pill: "border-[#F5C15D]/50 bg-[#F5C15D]/15 text-[#FFD783]",
+    };
+  }
+
+  return {
+    bar: "bg-[#55DDBB]",
+    pill: "border-[#55DDBB]/50 bg-[#55DDBB]/15 text-[#8CF0D1]",
+  };
 }
 
 export default Dashboard;
