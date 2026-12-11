@@ -90,7 +90,7 @@ function DueRecurringModal({
           <div className="mt-2 space-y-3">
             {items.map((t) => {
               const isActing = actingId === t.id;
-              const isAdding = isActing && false;
+              // const isAdding = isActing && false;
 
               return (
                 <div
