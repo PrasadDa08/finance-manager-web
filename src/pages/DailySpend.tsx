@@ -136,21 +136,21 @@ function DailySpend() {
     return "border border-[#D5EADF] bg-white";
   };
 
-  const filtersCount = (filter: SpendFilter) => {
-    switch (filter) {
-      case "today":
-        return days.filter((d) => d.kind === "today").length;
-      case "under":
-        return days.filter((d) => d.status === "under" && d.kind !== "upcoming")
-          .length;
-      case "over":
-        return days.filter((d) => d.status === "over").length;
-      case "upcoming":
-        return days.filter((d) => d.kind === "upcoming").length;
-      default:
-        return days.length;
-    }
-  };
+  // const filtersCount = (filter: SpendFilter) => {
+  //   switch (filter) {
+  //     case "today":
+  //       return days.filter((d) => d.kind === "today").length;
+  //     case "under":
+  //       return days.filter((d) => d.status === "under" && d.kind !== "upcoming")
+  //         .length;
+  //     case "over":
+  //       return days.filter((d) => d.status === "over").length;
+  //     case "upcoming":
+  //       return days.filter((d) => d.kind === "upcoming").length;
+  //     default:
+  //       return days.length;
+  //   }
+  // };
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#F7F9F6] p-4 md:p-6">
@@ -437,22 +437,22 @@ export default DailySpend;
 
 /* Icons */
 
-function SpentIcon() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-    </svg>
-  );
-}
+// function SpentIcon() {
+//   return (
+//     <svg
+//       width="17"
+//       height="17"
+//       viewBox="0 0 24 24"
+//       fill="none"
+//       stroke="currentColor"
+//       strokeWidth="2"
+//       strokeLinecap="round"
+//       strokeLinejoin="round"
+//     >
+//       <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+//     </svg>
+//   );
+// }
 
 function UnderSpentIcon() {
   return (
