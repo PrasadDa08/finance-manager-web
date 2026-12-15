@@ -28,6 +28,8 @@ import Profile from "./pages/Profile";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Insights from "./pages/Insights";
+import CreateTransfer from "./pages/CreateTransfer";
+import EditTransfer from "./pages/EditTransfer";
 
 const router = createBrowserRouter([
   {
@@ -73,6 +75,8 @@ const router = createBrowserRouter([
       { path: "/reports", element: <Reports /> },
       { path: "/profile", element: <Profile /> },
       { path: "/insights", element: <Insights /> },
+      { path: "/transfers/create", element: <CreateTransfer/>},
+      { path: "/transfers/:id/edit", element: <EditTransfer/>},
     ],
   },
 ]);

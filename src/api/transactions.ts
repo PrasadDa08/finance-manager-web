@@ -1,7 +1,11 @@
 import api from "./axios";
 
-export const getTransactions = () => {
-  return api.get("/api/transactions");
+export const getTransactions = (params?: {
+  month?: string;
+  page?: number;
+  per_page?: number;
+}) => {
+  return api.get(`/api/transactions?`, {params});
 };
 
 export const createTransaction = (data: {
