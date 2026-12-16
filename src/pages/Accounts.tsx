@@ -9,6 +9,7 @@ interface Account {
   name: string;
   type: string;
   opening_balance: number;
+  current_balance: number;
   currency: string;
   is_active: boolean;
 }
@@ -155,8 +156,11 @@ function Accounts() {
 
   const activeAccounts = accounts.filter((account) => account.is_active).length;
 
-  const formatBalance = (account: Account) => {
-    return `₹${Number(account.opening_balance).toFixed(2)}`;
+  const formatBalance = (
+    account: Account,
+    balance: "opening_balance" | "current_balance",
+  ) => {
+    return `₹${Number(account[balance]).toFixed(2)}`;
   };
 
   return (
@@ -291,8 +295,11 @@ function Accounts() {
 
                   {/* Mobile Balance and Status */}
                   <div className="mt-2 flex items-center gap-2 md:hidden">
+                    {/* <p className="text-base font-bold tabular-nums text-[#143D32]">
+                      {formatBalance(account, "opening_balance")}
+                    </p> */}
                     <p className="text-base font-bold tabular-nums text-[#143D32]">
-                      {formatBalance(account)}
+                      {formatBalance(account, "current_balance")}
                     </p>
 
                     <span
@@ -309,8 +316,12 @@ function Accounts() {
 
                 {/* Desktop Balance and Status */}
                 <div className="hidden min-w-0 flex-col gap-1 md:flex">
+                  {/* <p className="truncate text-sm font-bold tabular-nums text-[#143D32]">
+                    {formatBalance(account, "opening_balance")}
+                  </p> */}
+
                   <p className="truncate text-sm font-bold tabular-nums text-[#143D32]">
-                    {formatBalance(account)}
+                    {formatBalance(account, "current_balance")}
                   </p>
 
                   <span
