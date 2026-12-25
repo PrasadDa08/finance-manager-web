@@ -30,6 +30,8 @@ import ResetPassword from "./pages/ResetPassword";
 import Insights from "./pages/Insights";
 import CreateTransfer from "./pages/CreateTransfer";
 import EditTransfer from "./pages/EditTransfer";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 
 const router = createBrowserRouter([
   {
@@ -46,6 +48,8 @@ const router = createBrowserRouter([
   },
   { path: "/forgot-password", element: <ForgotPassword /> },
   { path: "/reset-password", element: <ResetPassword /> },
+  { path: "/privacy-policy", element: <PrivacyPolicy /> },
+  {path: "/terms", element: <TermsOfService />},
   {
     element: (
       <ProtectedRoute>
@@ -75,8 +79,8 @@ const router = createBrowserRouter([
       { path: "/reports", element: <Reports /> },
       { path: "/profile", element: <Profile /> },
       { path: "/insights", element: <Insights /> },
-      { path: "/transfers/create", element: <CreateTransfer/>},
-      { path: "/transfers/:id/edit", element: <EditTransfer/>},
+      { path: "/transfers/create", element: <CreateTransfer /> },
+      { path: "/transfers/:id/edit", element: <EditTransfer /> },
     ],
   },
 ]);
