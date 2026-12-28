@@ -49,7 +49,7 @@ const router = createBrowserRouter([
   { path: "/forgot-password", element: <ForgotPassword /> },
   { path: "/reset-password", element: <ResetPassword /> },
   { path: "/privacy-policy", element: <PrivacyPolicy /> },
-  {path: "/terms", element: <TermsOfService />},
+  { path: "/terms", element: <TermsOfService /> },
   {
     element: (
       <ProtectedRoute>
