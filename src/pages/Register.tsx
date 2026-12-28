@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -133,6 +132,7 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   const registerForm = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -147,6 +147,11 @@ function Register() {
       setLoading(true);
       setError(null);
       setInfo(null);
+
+      if (!termsAccepted) {
+        setError("Please accept the Terms and Privacy Policy");
+        return;
+      }
 
       await api.get("/sanctum/csrf-cookie");
       await api.post("/api/register/request-otp", data);
@@ -171,6 +176,7 @@ function Register() {
       const res = await api.post("/api/register/verify-otp", {
         email,
         otp: data.otp,
+        terms_accepted: true,
       });
 
       setUser(res.data.user);
@@ -190,8 +196,7 @@ function Register() {
   const inputClass =
     "h-[46px] w-full rounded-xl border border-[#CDE3D5] bg-white px-3 text-sm text-[#18251F] outline-none transition placeholder:text-[#9AA79F] focus:border-[#25856A] focus:ring-2 focus:ring-[#25856A]/10";
 
-  const labelClass =
-    "mb-1.5 block text-sm font-semibold text-[#18251F]";
+  const labelClass = "mb-1.5 block text-sm font-semibold text-[#18251F]";
 
   const buttonClass =
     "flex h-[50px] w-full items-center justify-center rounded-xl bg-[#143D32] px-5 text-sm font-bold text-white transition hover:bg-[#1C5745] disabled:cursor-not-allowed disabled:opacity-60";
@@ -199,7 +204,6 @@ function Register() {
   return (
     <div className="min-h-screen bg-[#F2FAF2] p-2 sm:p-4 lg:flex lg:items-center lg:justify-center">
       <div className="mx-auto w-full max-w-[1100px] overflow-hidden rounded-[22px] border border-[#DCEAE0] bg-white lg:grid lg:grid-cols-[1.08fr_1fr]">
-
         {/* Branding panel */}
         <section className="relative overflow-hidden bg-[#143D32] px-4 py-4 text-white sm:px-6 lg:flex lg:min-h-[445px] lg:flex-col lg:justify-between lg:px-4 lg:py-4">
           <div>
@@ -262,7 +266,6 @@ function Register() {
         {/* Registration form */}
         <section className="bg-white px-4 py-5 sm:px-6 lg:flex lg:min-h-[445px] lg:flex-col lg:justify-center lg:px-4 lg:py-5">
           <div className="mx-auto w-full max-w-md">
-
             <div className="mb-4">
               <h2 className="text-[21px] font-semibold text-[#143D32] sm:text-2xl">
                 {step === 1 ? "Create account" : "Verify email"}
@@ -352,7 +355,9 @@ function Register() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((value) => !value)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                       className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#78857E] hover:text-[#25856A]"
                     >
                       {showPassword ? (
@@ -389,9 +394,36 @@ function Register() {
                   )}
                 </div>
 
+                <label className="flex items-start gap-2.5 text-xs text-[#78857E]">
+                  <input
+                    type="checkbox"
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-[#CDE3D5] text-[#143D32] focus:ring-[#25856A]"
+                  />
+                  <span>
+                    I agree to the{" "}
+                    <Link
+                      to="/terms"
+                      target="_blank"
+                      className="font-semibold text-[#25856A] hover:underline"
+                    >
+                      Terms of Service
+                    </Link>{" "}
+                    and{" "}
+                    <Link
+                      to="/privacy"
+                      target="_blank"
+                      className="font-semibold text-[#25856A] hover:underline"
+                    >
+                      Privacy Policy
+                    </Link>
+                  </span>
+                </label>
+
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || !termsAccepted}
                   className={buttonClass}
                 >
                   {loading ? "Sending code..." : "Continue"}
