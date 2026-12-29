@@ -32,6 +32,8 @@ import CreateTransfer from "./pages/CreateTransfer";
 import EditTransfer from "./pages/EditTransfer";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
+import TermsAcceptedRoute from "./components/TermsAcceptedRoute";
+import AcceptTerms from "./pages/AcceptTerms";
 
 const router = createBrowserRouter([
   {
@@ -51,9 +53,19 @@ const router = createBrowserRouter([
   { path: "/privacy-policy", element: <PrivacyPolicy /> },
   { path: "/terms", element: <TermsOfService /> },
   {
+    path: "/accept-terms",
     element: (
       <ProtectedRoute>
-        <Layout />
+        <AcceptTerms />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    element: (
+      <ProtectedRoute>
+        <TermsAcceptedRoute>
+          <Layout />
+        </TermsAcceptedRoute>
       </ProtectedRoute>
     ),
     children: [

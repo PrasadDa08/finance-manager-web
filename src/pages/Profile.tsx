@@ -1,15 +1,12 @@
-
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  getProfile,
-  updateProfile,
-  updatePassword,
-} from "../api/profile";
+import { getProfile, updateProfile, updatePassword } from "../api/profile";
 import { useToastStore } from "../store/toastStore";
 import { useAuthStore } from "../store/authStore";
+import { useNavigate } from "react-router-dom";
+import { withdrawTerms } from "../api/terms";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -112,8 +109,7 @@ function Icon({
 const inputClass =
   "w-full rounded-xl border border-[#CFE3D6] bg-white px-3.5 py-3 text-sm font-medium text-[#18251F] outline-none transition placeholder:text-[#9AA69F] focus:border-[#25856A] focus:ring-2 focus:ring-[#DDF3E8]";
 
-const labelClass =
-  "mb-1.5 block text-sm font-bold text-[#18251F]";
+const labelClass = "mb-1.5 block text-sm font-bold text-[#18251F]";
 
 function Profile() {
   const showToast = useToastStore((s) => s.show);
@@ -128,6 +124,11 @@ function Profile() {
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+
+  const navigate = useNavigate();
+
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [showWithdrawConfirm, setShowWithdrawConfirm] = useState(false);
 
   const {
     register,
@@ -168,7 +169,7 @@ function Profile() {
       } catch (err: any) {
         showToast(
           err.response?.data?.message || "Failed to load profile",
-          "error"
+          "error",
         );
       } finally {
         setLoading(false);
@@ -200,7 +201,7 @@ function Profile() {
     } catch (err: any) {
       showToast(
         err.response?.data?.message || "Failed to update profile",
-        "error"
+        "error",
       );
     } finally {
       setSaving(false);
@@ -222,10 +223,36 @@ function Profile() {
     } catch (err: any) {
       showToast(
         err.response?.data?.message || "Failed to update password",
-        "error"
+        "error",
       );
     } finally {
       setSavingPass(false);
+    }
+  };
+
+  const onWithdrawConsent = async () => {
+    try {
+      setWithdrawing(true);
+
+      await withdrawTerms();
+
+      if (user) {
+        setUser({
+          ...user,
+          terms_accepted_at: null,
+        });
+      }
+
+      showToast("Consent withdrawn successfully", "success");
+
+      navigate("/accept-terms", { replace: true });
+    } catch (err: any) {
+      showToast(
+        err.response?.data?.message || "Failed to withdraw consent",
+        "error",
+      );
+    } finally {
+      setWithdrawing(false);
     }
   };
 
@@ -268,9 +295,7 @@ function Profile() {
                   Your Account
                 </h2>
 
-                <p className="text-xs text-[#78857E]">
-                  Account information
-                </p>
+                <p className="text-xs text-[#78857E]">Account information</p>
               </div>
 
               <span className="rounded-full bg-[#DDF3E8] px-3 py-1 text-[10px] font-bold text-[#176B50]">
@@ -285,15 +310,10 @@ function Profile() {
               </h3>
             </div>
 
-            <form
-              onSubmit={handleSubmit(onSaveProfile)}
-              className="space-y-4"
-            >
+            <form onSubmit={handleSubmit(onSaveProfile)} className="space-y-4">
               {/* Email */}
               <div>
-                <label className={labelClass}>
-                  Email Address
-                </label>
+                <label className={labelClass}>Email Address</label>
 
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9AA69F]">
@@ -315,9 +335,7 @@ function Profile() {
 
               {/* Name */}
               <div>
-                <label className={labelClass}>
-                  Full Name
-                </label>
+                <label className={labelClass}>Full Name</label>
 
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78857E]">
@@ -343,9 +361,7 @@ function Profile() {
               <div>
                 <label className={labelClass}>
                   Phone Number{" "}
-                  <span className="font-medium text-[#9AA69F]">
-                    (Optional)
-                  </span>
+                  <span className="font-medium text-[#9AA69F]">(Optional)</span>
                 </label>
 
                 <div className="relative">
@@ -403,9 +419,7 @@ function Profile() {
             >
               {/* Current password */}
               <div>
-                <label className={labelClass}>
-                  Current Password
-                </label>
+                <label className={labelClass}>Current Password</label>
 
                 <div className="relative">
                   <input
@@ -421,10 +435,7 @@ function Profile() {
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#78857E] hover:text-[#143D32]"
                     aria-label="Toggle current password visibility"
                   >
-                    <Icon
-                      name={showCurrent ? "eyeOff" : "eye"}
-                      size={18}
-                    />
+                    <Icon name={showCurrent ? "eyeOff" : "eye"} size={18} />
                   </button>
                 </div>
 
@@ -437,9 +448,7 @@ function Profile() {
 
               {/* New password */}
               <div>
-                <label className={labelClass}>
-                  New Password
-                </label>
+                <label className={labelClass}>New Password</label>
 
                 <div className="relative">
                   <input
@@ -455,10 +464,7 @@ function Profile() {
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#78857E] hover:text-[#143D32]"
                     aria-label="Toggle new password visibility"
                   >
-                    <Icon
-                      name={showNew ? "eyeOff" : "eye"}
-                      size={18}
-                    />
+                    <Icon name={showNew ? "eyeOff" : "eye"} size={18} />
                   </button>
                 </div>
 
@@ -471,9 +477,7 @@ function Profile() {
 
               {/* Confirm password */}
               <div>
-                <label className={labelClass}>
-                  Confirm New Password
-                </label>
+                <label className={labelClass}>Confirm New Password</label>
 
                 <div className="relative">
                   <input
@@ -489,10 +493,7 @@ function Profile() {
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#78857E] hover:text-[#143D32]"
                     aria-label="Toggle confirm password visibility"
                   >
-                    <Icon
-                      name={showConfirm ? "eyeOff" : "eye"}
-                      size={18}
-                    />
+                    <Icon name={showConfirm ? "eyeOff" : "eye"} size={18} />
                   </button>
                 </div>
 
@@ -518,6 +519,71 @@ function Profile() {
                 )}
               </button>
             </form>
+          </section>
+
+          {/* Terms and Privacy Consent */}
+          <section className="rounded-2xl border border-[#E1EDE4] bg-white p-4 shadow-sm md:p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDECEC] text-[#C03939]">
+                <span className="text-lg font-bold">!</span>
+              </div>
+
+              <div>
+                <h2 className="text-base font-extrabold text-[#143D32]">
+                  Terms and Privacy Consent
+                </h2>
+                <p className="text-xs text-[#78857E]">
+                  Manage your consent preferences
+                </p>
+              </div>
+            </div>
+
+            <p className="text-sm leading-relaxed text-[#78857E]">
+              You can withdraw your consent to our Terms of Service and Privacy
+              Policy at any time. After withdrawing consent, access to Finance
+              Manager will be restricted until you accept the terms again.
+            </p>
+
+            {!showWithdrawConfirm ? (
+              <button
+                type="button"
+                onClick={() => setShowWithdrawConfirm(true)}
+                className="mt-4 rounded-xl border border-[#E8B4B4] px-4 py-2.5 text-sm font-bold text-[#C03939] transition hover:bg-[#FFF5F5]"
+              >
+                Withdraw Consent
+              </button>
+            ) : (
+              <div className="mt-4 rounded-xl border border-[#F1D1D1] bg-[#FFF8F8] p-4">
+                <p className="text-sm font-bold text-[#A52A2A]">
+                  Are you sure you want to withdraw your consent?
+                </p>
+
+                <p className="mt-1 text-xs leading-relaxed text-[#78857E]">
+                  You will lose access to the application until you accept the
+                  Terms of Service and Privacy Policy again.
+                </p>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={onWithdrawConsent}
+                    disabled={withdrawing}
+                    className="rounded-xl bg-[#C03939] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#A52A2A] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {withdrawing ? "Processing..." : "Confirm Withdrawal"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowWithdrawConfirm(false)}
+                    disabled={withdrawing}
+                    className="rounded-xl border border-[#DCE5DE] bg-white px-4 py-2.5 text-sm font-bold text-[#52645A] hover:bg-[#F5F8F6] disabled:opacity-60"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       </div>

@@ -4,6 +4,7 @@ interface User {
   id: number;
   name: string;
   email: string;
+  terms_accepted_at: string | null;
 }
 
 interface AuthState {
