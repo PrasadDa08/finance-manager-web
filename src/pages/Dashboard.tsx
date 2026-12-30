@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
-import { getDailySpendVelocity, getDashboard } from "../api/dashboard";
+import {
+  getDailySpendVelocity,
+  getDashboard,
+  getCategoryPercentage,
+} from "../api/dashboard";
 import { getAccounts } from "../api/accounts";
 
 function Dashboard() {
   const user = useAuthStore((state) => state.user);
 
   const [loading, setLoading] = useState(true);
-  const [period, setPeriod] = useState<
-    "all" | "this_week" | "this_month" | "this_year"
-  >("all");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
   const [accountId, setAccountId] = useState<number | "">("");
   const [accounts, setAccounts] = useState<any[]>([]);
   const [velocity, setVelocity] = useState({
@@ -23,7 +22,6 @@ function Dashboard() {
     state: "On Track",
   });
   const [summary, setSummary] = useState({
-    total_balance: 0,
     total_income: 0,
     total_expense: 0,
     net: 0,
@@ -31,8 +29,12 @@ function Dashboard() {
   const [recent, setRecent] = useState<any[]>([]);
   const [showFilters, setShowFilters] = useState(false);
 
-  const filtersActive =
-    accountId !== "" || period !== "all" || !!fromDate || !!toDate;
+  // Category percentage state
+  const [categoryData, setCategoryData] = useState<any>(null);
+  const [categoryLoading, setCategoryLoading] = useState(true);
+  const [categoryError, setCategoryError] = useState(false);
+
+  const filtersActive = accountId !== "";
 
   useEffect(() => {
     const loadAccounts = async () => {
@@ -54,10 +56,7 @@ function Dashboard() {
 
         const [res, veloRes] = await Promise.all([
           getDashboard({
-            period: fromDate || toDate ? undefined : period,
             account_id: accountId === "" ? undefined : Number(accountId),
-            from_date: fromDate || undefined,
-            to_date: toDate || undefined,
           }),
           getDailySpendVelocity(),
         ]);
@@ -73,7 +72,27 @@ function Dashboard() {
     };
 
     load();
-  }, [period, accountId, fromDate, toDate]);
+  }, [accountId]);
+
+  // Load category percentage data independently
+  useEffect(() => {
+    const loadCategoryPercentage = async () => {
+      try {
+        setCategoryLoading(true);
+        setCategoryError(false);
+
+        const res = await getCategoryPercentage();
+        setCategoryData(res.data.data);
+      } catch (error) {
+        console.log(error);
+        setCategoryError(true);
+      } finally {
+        setCategoryLoading(false);
+      }
+    };
+
+    loadCategoryPercentage();
+  }, []);
 
   const hasAccounts = accounts.length > 0;
   const hasRecent = recent.length > 0;
@@ -83,6 +102,22 @@ function Dashboard() {
     100,
     Math.max(0, Number(velocity.spent_percentage) || 0),
   );
+
+  // Category breakdown calculations
+  const categories = Array.isArray(categoryData?.category_percentage)
+    ? [...categoryData.category_percentage].sort(
+        (a, b) => Number(b.cat_spending) - Number(a.cat_spending),
+      )
+    : [];
+
+  const topCategories = categories.slice(0, 3);
+
+  const totalCategorySpending = categories.reduce(
+    (total, category) => total + Number(category.cat_spending || 0),
+    0,
+  );
+
+  const monthlyIncome = Number(categoryData?.total_income || 0);
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#F7F9F6] px-4 py-5 md:px-8 md:py-8">
@@ -134,46 +169,6 @@ function Dashboard() {
               ))}
             </select>
           </FilterField>
-
-          <FilterField label="Period">
-            <select
-              value={period}
-              onChange={(e) => {
-                setPeriod(e.target.value as any);
-                setFromDate("");
-                setToDate("");
-              }}
-              className="filter-input"
-            >
-              <option value="all">All time</option>
-              <option value="this_week">This week</option>
-              <option value="this_month">This month</option>
-              <option value="this_year">This year</option>
-            </select>
-          </FilterField>
-
-          <FilterField label="From date">
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => {
-                const value = e.target.value;
-                setFromDate(value);
-                if (toDate && value && toDate < value) setToDate("");
-              }}
-              className="filter-input"
-            />
-          </FilterField>
-
-          <FilterField label="To date">
-            <input
-              type="date"
-              value={toDate}
-              min={fromDate || undefined}
-              onChange={(e) => setToDate(e.target.value)}
-              className="filter-input"
-            />
-          </FilterField>
         </div>
       )}
 
@@ -191,8 +186,8 @@ function Dashboard() {
           {/* Summary cards */}
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4">
             <SummaryCard
-              label="Total balance"
-              value={summary.total_balance}
+              label="Net balance"
+              value={summary.net}
               type="balance"
             />
             <SummaryCard
@@ -239,8 +234,7 @@ function Dashboard() {
             </div>
           </section>
 
-          {/* Daily spend velocity placeholder */}
-
+          {/* Daily spend velocity */}
           <section className="mb-6 rounded-[20px] bg-[#143D32] p-4 text-white shadow-sm">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -433,27 +427,136 @@ function Dashboard() {
             </div>
           </section>
 
-          {/* Category breakdown placeholder */}
-          <section className="rounded-2xl border border-[#E5EBE6] bg-white p-5 shadow-sm">
-            <div className="mb-2">
-              <h2 className="text-base font-bold text-[#18251F]">
-                Category breakdown
-              </h2>
-              <p className="text-xs text-[#78857E]">
-                Understand where your money goes
-              </p>
-            </div>
-            <div className="flex min-h-28 flex-col items-center justify-center rounded-xl bg-[#F7F9F6] px-4 py-5 text-center">
-              <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#E8F4EC] text-[#25856A]">
-                <ChartIcon />
+          {/* Category breakdown */}
+          <section className="rounded-2xl border border-[#E5EBE6] bg-white p-4 shadow-sm sm:p-5">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-[#18251F]">
+                  Category breakdown
+                </h2>
+                <p className="mt-0.5 text-xs text-[#78857E]">
+                  Where your money goes this month
+                </p>
               </div>
-              <p className="text-sm font-semibold text-[#18251F]">
-                Category insights coming here
-              </p>
-              <p className="mt-1 text-xs text-[#78857E]">
-                This section is ready for your category analytics API.
-              </p>
+
+              {!categoryLoading && categories.length > 3 && (
+                <Link
+                  to="/reports"
+                  className="shrink-0 text-xs font-semibold text-[#25856A] hover:text-[#143D32]"
+                >
+                  View all in Reports
+                </Link>
+              )}
             </div>
+
+            {categoryLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((item) => (
+                  <div key={item} className="animate-pulse">
+                    <div className="mb-2 flex justify-between">
+                      <div className="h-3 w-24 rounded bg-[#E8F0EA]" />
+                      <div className="h-3 w-16 rounded bg-[#E8F0EA]" />
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[#EEF2EE]" />
+                  </div>
+                ))}
+              </div>
+            ) : categoryError ? (
+              <div className="rounded-xl bg-[#F7F9F6] px-4 py-5 text-center">
+                <p className="text-sm font-semibold text-[#18251F]">
+                  Category data unavailable
+                </p>
+                <p className="mt-1 text-xs text-[#78857E]">
+                  Please try again later.
+                </p>
+              </div>
+            ) : categories.length === 0 ? (
+              <div className="rounded-xl bg-[#F7F9F6] px-4 py-5 text-center">
+                <p className="text-sm font-semibold text-[#18251F]">
+                  No category spending yet
+                </p>
+                <p className="mt-1 text-xs text-[#78857E]">
+                  Your category breakdown will appear here when you record
+                  transactions.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="mb-4 flex items-center justify-between rounded-xl bg-[#F7F9F6] px-3 py-2.5">
+                  <div>
+                    <p className="text-[11px] text-[#78857E]">
+                      Categories tracked
+                    </p>
+                    <p className="text-sm font-bold text-[#18251F]">
+                      {categories.length}
+                    </p>
+                  </div>
+
+                  <div className="text-right">
+                    <p className="text-[11px] text-[#78857E]">
+                      Total category spending
+                    </p>
+                    <p className="text-sm font-bold text-[#18251F]">
+                      {formatCurrency(totalCategorySpending)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  {topCategories.map((category: any) => {
+                    const percentage = Number(category.percent) || 0;
+                    const barWidth = Math.min(
+                      100,
+                      Math.max(0, percentage),
+                    );
+                    const isOverIncome = percentage > 100;
+
+                    return (
+                      <div key={category.cat_id}>
+                        <div className="mb-1.5 flex items-center justify-between gap-3">
+                          <p className="min-w-0 truncate text-sm font-semibold text-[#18251F]">
+                            {category.cat_name}
+                          </p>
+                          <p className="shrink-0 text-sm font-bold text-[#18251F]">
+                            {formatCurrency(category.cat_spending)}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <div className="h-3 flex-1 overflow-hidden rounded-full bg-[#EAF0EB]">
+                            <div
+                              className={`h-full rounded-full transition-all duration-500 ${
+                                isOverIncome
+                                  ? "bg-[#F5222D]"
+                                  : "bg-[#25856A]"
+                              }`}
+                              style={{ width: `${barWidth}%` }}
+                            />
+                          </div>
+
+                          <span
+                            className={`w-[62px] shrink-0 text-right text-xs font-bold tabular-nums ${
+                              isOverIncome
+                                ? "text-[#F5222D]"
+                                : "text-[#25856A]"
+                            }`}
+                          >
+                            {monthlyIncome > 0
+                              ? `${percentage.toFixed(2)}%`
+                              : "—"}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-4 text-[10px] leading-relaxed text-[#78857E]">
+                  Percentages show category spending as a share of your monthly
+                  income.
+                </p>
+              </>
+            )}
           </section>
         </>
       )}
