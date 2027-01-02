@@ -11,7 +11,7 @@ export const getTransactions = (params?: {
 export const createTransaction = (data: {
   account_id: number;
   category_id: number;
-  type: "income" | "expense";
+  type: "income" | "expense" | "adjustment";
   amount: number;
   note?: string;
   transaction_date: string;
@@ -28,7 +28,7 @@ export const updateTransaction = (
   data: {
     account_id: number;
     category_id: number;
-    type: "income" | "expense";
+    type: "income" | "expense" | "adjustment";
     amount: number;
     note?: string;
     transaction_date: string;

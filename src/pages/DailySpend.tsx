@@ -321,7 +321,7 @@ function Icon({ d, size }: { d: string; size: number }) {
       className="shrink-0"
     >
       <path d={d} />
-    </svg>
+    </svg> 
   );
 }
 

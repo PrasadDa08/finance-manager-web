@@ -12,7 +12,7 @@ import { useToastStore } from "../store/toastStore";
 const transactionSchema = z.object({
   account_id: z.coerce.number().min(1, "Please select an account"),
   category_id: z.coerce.number().min(1, "Please select a category"),
-  type: z.enum(["income", "expense"]),
+  type: z.enum(["income", "expense", "adjustment"]),
   amount: z.coerce.number().min(0.01, "Amount must be greater than 0"),
   note: z.string().optional(),
   transaction_date: z.string().min(1, "Date is required"),
@@ -29,7 +29,7 @@ interface SelectOption {
 const fieldHelp: Record<string, { title: string; body: string }> = {
   type: {
     title: "Type",
-    body: "Income = money coming in. Expense = money going out.",
+    body: "Income = money coming in. Expense = money going out. Adjustment = adjust balance.",
   },
   account_id: {
     title: "Account",
@@ -255,11 +255,13 @@ function CreateTransaction() {
 
   useEffect(() => {
     setValue("category_id", 0);
+
   }, [selectedType, setValue]);
 
-  const filteredCategories = categories.filter(
+  let filteredCategories = categories.filter(
     (cat) => cat.type === selectedType
   );
+
 
   const accountOptions: SelectOption[] = accounts.map((account) => ({
     value: account.id,
@@ -276,6 +278,7 @@ function CreateTransaction() {
   const typeOptions: SelectOption[] = [
     { value: "expense", label: "Expense", icon: "↗" },
     { value: "income", label: "Income", icon: "↙" },
+    { value: "adjustment", label: "Adjustment", icon: "=" },
   ];
 
   const onSubmit = async (data: TransactionFormData) => {

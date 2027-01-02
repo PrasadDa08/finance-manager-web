@@ -12,7 +12,7 @@ import { useToastStore } from "../store/toastStore";
 const transactionSchema = z.object({
   account_id: z.coerce.number().min(1, "Please select an account"),
   category_id: z.coerce.number().min(1, "Please select a category"),
-  type: z.enum(["income", "expense"]),
+  type: z.enum(["income", "expense", "adjustment"]),
   amount: z.coerce.number().min(0.01, "Amount must be greater than 0"),
   note: z.string().optional(),
   transaction_date: z.string().min(1, "Date is required"),
@@ -286,6 +286,7 @@ function EditTransaction() {
   const typeOptions: SelectOption[] = [
     { value: "expense", label: "Expense", icon: "↗" },
     { value: "income", label: "Income", icon: "↙" },
+     { value: "adjustment", label: "Adjustment", icon: "=" },
   ];
 
   const onSubmit = async (data: TransactionFormData) => {
